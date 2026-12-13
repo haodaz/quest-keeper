@@ -3,6 +3,8 @@
 **Hire it in ASI:One:** https://asi1.ai/ai/quest-keeper
 (direct address while the handle indexes: `agent1qdl036vwd2rl6k2zzqw46jphum59cpzuznlh76mtcpjqg0d0ytgh6hwp4z9`)
 
+**Try it without a login:** https://life-rpg-gilt-ten.vercel.app/quest-keeper (same job, same live game)
+
 Quest Keeper turns your to-do list into an RPG quest board, and keeps score while you actually do the things.
 
 - Send `laundry, tax form, call mom`: three monsters appear, each with a level; the biggest one is split into three first steps.
