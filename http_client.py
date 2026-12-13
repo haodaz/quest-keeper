@@ -70,7 +70,7 @@ def render(data: dict, latency_ms: int) -> str:
         parts += [f"**On the board:** {', '.join(board[:8])}"]
     parts += [
         "",
-        "**Next:** reply `laundry done` to strike a monster, `hit tax` to cut one head off a big one, `plan` for today's order, or send more to-dos.",
+        "**Next:** reply `<task> done` (like `laundry done`) to strike a monster, `hit <task>` to cut one head off a big one, `plan` for today's order, or send more to-dos.",
         f"Keep the quest going by text on iMessage: {LIFE_RPG_URL}",
         "",
     ]
