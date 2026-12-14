@@ -10,6 +10,7 @@ Quest Keeper turns your to-do list into an RPG quest board, and keeps score whil
 - Send `laundry, tax form, call mom`: three monsters appear, each with a level; the biggest one is split into three first steps.
 - Send `laundry done`: you strike it, gain XP and gold, and the board updates.
 - `hit tax` cuts one head off a big monster (one step done), `plan` orders your day, `status` shows your hero.
+- Tell it what is weighing on you (`talk I'm stuck`, or just say it): the Keeper answers kindly with one tiny step, and sharing it makes your hero stronger (WIS +1, +10 XP, once a day). A message that sounds like a crisis gets a fixed, careful reply pointing to real people.
 
 Each reply is a short quest card plus a trace line: which brain answered and how long it took.
 

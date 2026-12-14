@@ -75,7 +75,9 @@ def next_hint(replies: list) -> str:
         found = [c for c in _COMMAND.findall(t) if c.lower() not in ("new link", "profile") and not c.lower().startswith(("name ", "look "))]
         if found:
             return f"**Next:** reply `{found[-1]}`. Or `plan` for today's order, `status` for your hero, or send more to-dos."
-    return "**Next:** reply `<task> done` (like `laundry done`) to strike a monster, `hit <task>` to cut one head off a big one, `plan` for today's order, or send more to-dos."
+    if any("BURDEN SHARED" in t or "说出来了" in t for t in replies):
+        return "**Next:** when you're ready, send one small to-do and strike it. Sharing a worry counts once a day."
+    return "**Next:** reply `<task> done` (like `laundry done`) to strike a monster, `hit <task>` to cut one head off a big one, or send more to-dos. Something weighing on you? Just say it: sharing it makes your hero stronger."
 
 
 def render(data: dict, latency_ms: int) -> str:
