@@ -43,16 +43,39 @@ def call_life_rpg(message: str, session: str) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+_MONSTER = re.compile(r"^\s*(?:\d+\.\s*)?(.+?) (Lv\d+)\s*(?:·\s*(.+))?$")
+_STEP = "①②③④⑤⑥⑦⑧⑨⑩"
+_URL = re.compile(r"(https?://[^\s)]+)")
+_COMMAND = re.compile(r'[Tt]ext "([^"]{2,40})"')
+
+
 def _md_lines(text: str) -> str:
-    """Single line breaks survive Markdown as hard breaks; headings in capitals become bold."""
+    """Game text as Markdown: capital headings bold, monsters as a list (name, level, the to-do), steps numbered,
+    web addresses as links. Single line breaks survive as hard breaks."""
     out = []
-    for line in clean(text).split("\n"):
+    raw = (text or "").split("\n")
+    for i, line in enumerate(clean(text).split("\n")):
         stripped = line.strip()
+        first = raw[i].strip()[:1] if i < len(raw) and raw[i].strip() else ""
+        m = _MONSTER.match(stripped)
         if stripped and stripped.isupper() and len(stripped) <= 40 and not any(c.isdigit() for c in stripped) and any(c.isalpha() for c in stripped):
             out.append(f"**{stripped.title()}**")
+        elif first and first in _STEP:
+            out.append(f"{_STEP.index(first) + 1}. {stripped.lstrip(_STEP).strip()}")
+        elif m and len(stripped) < 80:
+            out.append(f"- **{m.group(1).strip()}** {m.group(2)}" + (f" · {m.group(3).strip()}" if m.group(3) else ""))
         else:
-            out.append(line)
+            out.append(_URL.sub(lambda u: f"[{u.group(1).split('://', 1)[1].rstrip('/')}]({u.group(1)})", line))
     return "  \n".join(out)
+
+
+def next_hint(replies: list) -> str:
+    """What to type next: the command the game itself just suggested, else the general moves."""
+    for t in reversed(replies):
+        found = [c for c in _COMMAND.findall(t) if c.lower() not in ("new link", "profile") and not c.lower().startswith(("name ", "look "))]
+        if found:
+            return f"**Next:** reply `{found[-1]}`. Or `plan` for today's order, `status` for your hero, or send more to-dos."
+    return "**Next:** reply `<task> done` (like `laundry done`) to strike a monster, `hit <task>` to cut one head off a big one, `plan` for today's order, or send more to-dos."
 
 
 def render(data: dict, latency_ms: int) -> str:
@@ -70,8 +93,8 @@ def render(data: dict, latency_ms: int) -> str:
         parts += [f"**On the board:** {', '.join(board[:8])}"]
     parts += [
         "",
-        "**Next:** reply `<task> done` (like `laundry done`) to strike a monster, `hit <task>` to cut one head off a big one, `plan` for today's order, or send more to-dos.",
-        f"Keep the quest going by text on iMessage: {LIFE_RPG_URL}",
+        next_hint(replies),
+        f"Keep the quest going by text on iMessage: [{LIFE_RPG_URL.split('://', 1)[1].rstrip('/')}]({LIFE_RPG_URL})",
         "",
     ]
     brain = f"Life RPG + {turn['modelName']} on {turn.get('provider', 'Nebius')}" if turn.get("model") and turn.get("modelName") else "Life RPG rules engine"
