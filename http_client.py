@@ -110,8 +110,25 @@ def run_quest_turn(raw_text: str, sender: str) -> str:
     if not text:
         return ""
     started = time.perf_counter()
-    data = call_life_rpg(text, session_for(sender))
+    session = session_for(sender)
+    data = call_life_rpg(text, session)
+    # A brand-new hero gets the game's welcome first; if they opened with something real (a list, a worry),
+    # play that message too, so their first words are never dropped.
+    if _is_welcome(data) and not _GREETING.match(text):
+        again = call_life_rpg(text, session)
+        first = (data.get("turns") or [{}])[0].get("replies", [])
+        turn = (again.get("turns") or [{}])[0]
+        turn["replies"] = first + turn.get("replies", [])
+        data = again
     return render(data, int((time.perf_counter() - started) * 1000))
+
+
+_GREETING = re.compile(r"^(start|hi|hello|hey|help|menu|你好|开始)[!.！。\s]*$", re.I)
+
+
+def _is_welcome(data: dict) -> bool:
+    replies = ((data.get("turns") or [{}])[0]).get("replies", [])
+    return any("But you are the hero." in r.get("text", "") for r in replies)
 
 
 def fallback(reason: str, latency_ms: int) -> str:
